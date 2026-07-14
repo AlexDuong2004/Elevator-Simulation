@@ -72,7 +72,7 @@ ctest --test-dir build-sanitized --output-on-failure
 
 ## Docker
 
-The image is built in two stages, runs as a non-root user, and executes the tests before the runtime image is produced.
+The image is built in two stages, runs as a non-root user, and executes the tests before the runtime image is produced. Both stages use Debian 12 so the compiled binary and runtime C/C++ libraries stay compatible.
 
 ```bash
 docker build -t elevator-sim .
@@ -96,5 +96,3 @@ docker run --rm elevator-sim --ticks 24
 5. runs the container with a read-only filesystem, no Linux capabilities, and `no-new-privileges`.
 
 `release.yml` uses exact action release versions and publishes to GitHub Container Registry only when a version tag such as `v1.0.0` is pushed. Pull requests never receive package write permission, and the release workflow uses the repository-scoped `GITHUB_TOKEN` rather than a long-lived registry secret.
-
-

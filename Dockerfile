@@ -1,8 +1,10 @@
-# syntax=docker/dockerfile:1
-FROM ubuntu:24.04 AS build
+FROM debian:bookworm-slim AS build
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends cmake g++ ninja-build \
+    && apt-get install -y --no-install-recommends \
+        build-essential \
+        cmake \
+        ninja-build \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /source
@@ -22,10 +24,11 @@ FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libstdc++6 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --create-home --uid 10001 elevator
+    && groupadd --gid 10001 elevator \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin elevator
 
-COPY --from=build /source/build/elevator_cli /usr/local/bin/elevator-sim
+COPY --from=build --chown=10001:10001 /source/build/elevator_cli /usr/local/bin/elevator-sim
 
-USER elevator
+USER 10001:10001
 ENTRYPOINT ["/usr/local/bin/elevator-sim"]
 CMD ["--quiet"]
